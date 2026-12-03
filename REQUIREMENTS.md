@@ -27,7 +27,7 @@ proof exists.
 - [x] **B4** Trail: log lines that confirmed or ruled out each one (plus 5 re-runs: `eval-20261203T180723Z`)
 - [x] **B5** Trail: the fix (prompt p2, `ac77d48`; DEBUG_JOURNAL.md "Chosen fix" and "Result")
 - [x] **B6** Trail: fixes considered and rejected, and why this one (fixes B-E with trade-offs; DECISIONS D14)
-- [ ] **F1** One feature the logs argue for, measured before and after on the same suite
+- [x] **F1** One feature the logs argue for, measured before and after on the same suite (prompt caching, `7fb82a4`: `analyze` showed act calls at 67% of cost and 78.7% of input tokens; whole suite x3 $0.1577 → $0.0925, 85/87 → 86/87; DECISIONS D15)
 - [ ] **F2** The doc names the log evidence behind it
 
 ## Video (under 4:00, screen and voice)
@@ -59,7 +59,7 @@ proof exists.
 - [x] `show` reads like EXPLAIN ANALYZE
 - [x] `eval` prints pass/fail, time, tokens, and p50/p95
 - [x] `analyze` totals failure rate by category, time and tokens by step, repeated tool calls, error types
-- [ ] Tags `v1-phase1` and `v2-phase2` (`v1-phase1` on `7654ba1`; `v2-phase2` pending)
+- [x] Tags `v1-phase1` and `v2-phase2` (`v1-phase1` on `7654ba1`; `v2-phase2` on the commit that records the caching result, code as at `7fb82a4`)
 - [x] Regression test red, then green (`tests/test_regression_live.py`: 0/3 at `fa05561`, 3/3 at `ac77d48`)
 - [ ] Sample traces in `examples/` with personal data removed
 - [ ] Private-window check of every submitted link

@@ -14,6 +14,7 @@ the doc.
 | 2026-12-03 | 3 Build | Wrote the sandbox, redaction, trace writer and their 39 unit tests; extracted the TLC data dictionary from its PDF; wrote the prompts, model client, agent loop, `ask` and `show`; ran three questions and checked two answers against my own SQL | Eval concurrency 5; retry and log 429s; nothing else retried |
 | 2026-12-03 | 4 Eval | Ran a second profiling pass; drafted the 29 cases and their reference SQL; wrote the matcher, its tests, `eval`, `cases` and `analyze` | The additions: tag cases by quirk-in-prompt with at least 8 untold quirks, 2-3 honestly ambiguous cases with stated readings, one heavy query, top-N ties, `--repeat`, refuse a dirty tree |
 | 2026-12-03 | 5-6 Debug and fix | Checked my hypotheses against the trace lines, ran the re-runs, added its own hypotheses, drafted DEBUG_JOURNAL.md, wrote the live regression test and fix A | I read the traces first and wrote H1 and H2; I chose fix A and the pass bar before the fix ran |
+| 2026-12-03 | 7 Feature | Checked Haiku 5.5's minimum cacheable prefix and cache prices in Anthropic's current docs, measured our prefix with `count_tokens`, wrote the caching change, the cache columns in `show` and `analyze` and their tests, ran the before/after suites and drafted D15 | I chose prompt caching from the `analyze` numbers and rejected caching repeated SQL and merging the plan into act, each with its number; I set the rule "if cache reads stay 0, stop; don't pad the prompt" |
 
 ## What it got wrong
 

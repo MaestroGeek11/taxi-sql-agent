@@ -139,7 +139,8 @@ runs; where a number isn't measured yet, the entry says so.
   question and the key. Results sent to the model and every trace line pass through the same
   redaction. The model sees at most 50 rows per query; the final rows (up to 1,000) come from
   the host's re-run and never go to the model. A scan of all 8 trace files after the first
-  runs found the key, or any `sk-ant-` string, in none of them.
+  runs found the key, or any `sk-ant-` string, in none of them; so did a scan of every file
+  under `traces/` (684 files from 306 runs) on 2026-12-04.
 - **What Anthropic keeps** (their pages, read 2026-12-03): the Commercial Terms (effective
   June 17, 2025) say "Anthropic may not train models on Customer Content from Services". The
   Privacy Center says API inputs and outputs are deleted from their backend within 30 days,
@@ -160,7 +161,16 @@ runs; where a number isn't measured yet, the entry says so.
   and each of the first three runs made 3 model calls of under 4K input tokens, so rate limits
   don't set the cap. Five keeps the cost of a suite run predictable and the interleaved runs
   readable, and is simple to explain. 429s are retried with back-off and logged (D3).
-- **Numbers:** pending the first eval run.
+- **Numbers** (whole suite, 87 runs, cap 5; summed run time vs wall time):
+
+  | eval | commit | summed run time | wall time | speed-up | 429s |
+  |---|---|---|---|---|---|
+  | `eval-20261203T163544Z` | `v1-phase1` | 894.7 s | 182 s | 4.9x | 0 |
+  | `eval-20261203T181942Z` | `ac77d48` (fix) | 809.5 s | 168 s | 4.8x | 0 |
+  | `eval-20261203T182533Z` | `7fb82a4` (caching) | 829.5 s | 171 s | 4.9x | 0 |
+
+  The speed-up sits just under the cap of 5, so the semaphore, not the API, sets the pace. One
+  run hit the 60 s API timeout (`20261203T163728Z-446c`, v1) and failed loudly (D12).
 
 ## D11. The plan step
 - **Chose:** one model call with no tools that asks for a short numbered plan, written to the
@@ -227,3 +237,46 @@ runs; where a number isn't measured yet, the entry says so.
   the wording made the fix a clean experiment: typ06 0/8 → 5/5, edg08 2/8 → 5/5, whole suite
   80/87 → 85/87, no case lost a pass. The regression test calls the API, so it is skipped unless
   `TAXI_LIVE=1`; plain `pytest` stays offline and free.
+
+## D15. Prompt caching (the stage 7 feature)
+- **Chose:** one `cache_control` marker (5-minute lifetime) on the system block, `7fb82a4`. The
+  API builds the prefix in the order tools, then system, so this one marker caches the tool
+  definitions plus the system prompt on every act call (2,902 tokens) and the system prompt on
+  the plan call (2,193 tokens). The question and everything after it are never cached. Each
+  `model_call` event logs `cache_write_tokens`, `cache_read_tokens` and the raw `usage`; the cost
+  prices them at list (Haiku 5.5: writes 1.25x input, $0.125 per million; reads 0.1x, $0.01), and
+  `show` and `analyze` display them. `config.PROMPT_CACHE` turns it off.
+- **Evidence** (`analyze` on `v1-phase1`, `eval-20261203T163544Z`): `model: act` cost $0.1023 of
+  $0.1521 (67%) and sent 696,894 of 885,405 input tokens (78.7%) over 186 calls, and every one
+  of those calls resent the same tools + system prefix. Haiku 5.5's minimum cacheable prefix is
+  512 tokens; ours was 2,191 (system) and 2,970 (tools + system) by `count_tokens`, and 2,193 /
+  2,902 in the first cache writes, so nothing needed padding.
+- **Rejected:** (a) caching repeated SQL: 44 of 78 answered runs re-ran SQL they had already run,
+  but `run_sql` is 2.4% of the time and costs $0; (b) merging the plan call into act: the plan
+  is 41% of the time, but merging risks the explicit plan (D11) and the pass rate, and there was
+  no time to re-validate it; (c) the 1-hour lifetime: writes cost 2x input instead of 1.25x, and
+  a suite run takes about 3 minutes.
+- **Result** (whole suite x3, same 29 cases; before `ac77d48`, `eval-20261203T181942Z`; after
+  `7fb82a4`, `eval-20261203T182533Z`):
+
+  | | before | after | change |
+  |---|---|---|---|
+  | cost at list price | $0.1577 | $0.0925 | -41% |
+  | input tokens | 930,914 | 932,519 | same work |
+  | ... billed at full price | 930,914 (100%) | 199,054 (21%) | |
+  | ... read from the cache (0.1x) | 0 | 733,465 (79%) | |
+  | ... written to the cache (1.25x) | 0 | 0 | warm: the check runs ended under a minute before |
+  | input cost | $0.0931 | $0.0272 | -71% |
+  | output tokens (cost) | 129,149 ($0.0646) | 130,547 ($0.0653) | unchanged |
+  | time per run, p50 / p95 | 8.6 / 14.8 s | 9.0 / 16.2 s | no gain |
+  | time per model call, act / plan | 2,395 / 4,073 ms | 2,412 / 4,148 ms | no gain |
+  | pass rate | 85/87 | 86/87 | no prompt text changed; I read it as noise |
+
+  Every act call read 2,902 cached tokens and every plan call 2,193 (542,674 = 187 x 2,902;
+  190,791 = 87 x 2,193). A cold cache costs one write per prefix: 5,095 tokens at $0.125 per
+  million, about $0.0006.
+- **Why:** it attacks the biggest cost line without changing a word of the prompt (the prompt
+  version is `p2-fd57720e` in both evals). It saves money, not time: per-call latency did not
+  change.
+  After it, output tokens are 71% of the cost ($0.0653 of $0.0925), so the next cost lever is
+  output (mostly thinking), not input.
