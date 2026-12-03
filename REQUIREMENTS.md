@@ -4,20 +4,20 @@ Every graded requirement in the brief, with the proof a reviewer will see. Ticke
 proof exists.
 
 ## Phase 1: the agent
-- [ ] **A1** Retrieves data (files, via SQL) and builds its output from what it retrieved. *Proof:* trace shows tool results feeding the answer.
+- [x] **A1** Retrieves data (files, via SQL) and builds its output from what it retrieved. *Proof:* trace shows tool results feeding the answer (run `20261203T160321Z-79d0`: the LIMIT 8 query at seq 5 is where the answer's "no tie at fifth place" comes from).
 - [x] **A2** Outcome stated in one sentence before building. *Proof:* README is the first commit (`67c88b3`), before any code.
 - [ ] **A3** The outcome is checkable. *Proof:* match rules in README; `eval` checks against hand-written reference SQL.
-- [ ] **A4** End to end: input -> retrieval -> reasoning -> output, in one command.
-- [ ] **A5** Reaches the outcome. *Proof:* Phase 1 pass rate, video.
+- [x] **A4** End to end: input -> retrieval -> reasoning -> output, in one command (`taxi-agent ask`).
+- [ ] **A5** Reaches the outcome. *Proof:* Phase 1 pass rate, video. (3 of 3 hand-checked so far.)
 
 ## Phase 1: a log for every run that a stranger could follow
-- [ ] **L1** One log per run, including crashes, timeouts and rate limits
-- [ ] **L2** the input
-- [ ] **L3** the plan
-- [ ] **L4** each tool call with its input and output
-- [ ] **L5** the final output
-- [ ] **L6** the time and tokens it cost
-- [ ] **L7** a stranger can follow it (`show <run_id>`, schema in DESIGN.md)
+- [ ] **L1** One log per run, including crashes, timeouts and rate limits (crash: trace `20261203T160157Z-1106` ends with `error` + `run_end`; no timeout or 429 seen yet)
+- [x] **L2** the input (`run_start.input`, after redaction)
+- [x] **L3** the plan (`plan` event)
+- [x] **L4** each tool call with its input and output (`tool_call`: SQL, rows, bytes, SHA-256, full copy when cut)
+- [x] **L5** the final output (`final`: status, SQL, rows, answer)
+- [x] **L6** the time and tokens it cost (`model_call` per call; `run_end` totals and cost)
+- [x] **L7** a stranger can follow it (`show <run_id>`, schema in DESIGN.md)
 
 ## Phase 2
 - [ ] **P1** At least 20 varied inputs run and their logs read (target 25)
@@ -56,7 +56,7 @@ proof exists.
 - [ ] **R3** Retrieved data treated as if it belonged to a customer
 
 ## Our own bar (not graded by name)
-- [ ] `show` reads like EXPLAIN ANALYZE
+- [x] `show` reads like EXPLAIN ANALYZE
 - [ ] `eval` prints pass/fail, time, tokens, and p50/p95
 - [ ] `analyze` totals failure rate by category, time and tokens by step, repeated tool calls, error types
 - [ ] Tags `v1-phase1` and `v2-phase2`

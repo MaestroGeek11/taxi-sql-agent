@@ -32,6 +32,18 @@ Everything I must be able to explain without notes. Tick an item once I can.
 - [ ] Prompt version = hash of the prompt text; git SHA + dirty flag.
 - [ ] Where token counts come from (`response.usage`) and how cost is estimated.
 
+## Agent loop (agent.py, llm.py, prompts.py)
+- [ ] Walk one run: redact the question -> `run_start` -> plan call (no tools) -> `plan` -> act calls with `run_sql` -> `submit_answer` -> host re-run -> `final` -> `run_end` in `finally`.
+- [ ] Why the plan goes back as text only: a thinking block is bound to the request that made it, including its tools list (the 400 in trace `20261203T160157Z-1106`, D11).
+- [ ] Tool results: one `tool_result` per `tool_use` id, in one user message; errors go back with `is_error: true` so the model can fix its SQL.
+- [ ] What `"strict": true` with `additionalProperties: false` guarantees about tool inputs, and why the code still checks `status`.
+- [ ] Everything that fails a run loudly (D12), and why the host, not the model, produces the final rows.
+- [ ] 429 back-off: `retry-after` or 2^n s plus jitter; why jitter matters with 5 concurrent runs; why only 429 is retried.
+- [ ] The cost formula, and where each token count comes from (`response.usage`).
+- [ ] What goes into the system prompt and why (D7): schema from DuckDB, TLC dictionary, measured facts, rules; the prompt version hash.
+- [ ] How `show` computes "our code + waits" (wall time minus model and tool time).
+- [ ] Thread safety: what is shared between concurrent runs (client, connection) and what isn't (cursor, trace, messages); why making a cursor sits under a lock.
+
 ## Privacy (D9)
 - [ ] What the model sees, what the logs keep, what never leaves the machine.
 - [ ] Anthropic's API data retention and training policy, from the cited pages.

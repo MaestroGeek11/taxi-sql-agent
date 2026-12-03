@@ -27,8 +27,11 @@ fixes its own errors, decides when it has the answer) -> output.
 
 | tool | input | returns |
 |---|---|---|
-| `run_sql` | `{sql}`: one SELECT statement | `{columns, rows (at most 50), truncated, ms}` or `{error}` |
-| `submit_answer` | `{status: answered or cannot_answer, sql, answer}` | ends the loop |
+| `run_sql` | `{sql}`: one SELECT statement | `{columns, rows (at most 50), truncated}`, or the error as text |
+| `submit_answer` | `{status: answered or cannot_answer, sql, answer}` | ends the loop once the host's re-run of `sql` succeeds; otherwise the error as text |
+
+Both tools use strict schemas (`"strict": true`, `additionalProperties: false`). The plan
+call offers no tools, and the plan goes back into the conversation as text (DECISIONS D11).
 
 ## The SQL sandbox (SQL is our "code mode", DECISIONS.md D5-D6)
 
@@ -42,8 +45,9 @@ Every line has `run_id`, `seq`, `ts` (UTC), `t_ms` (ms since the run started) an
 
 | type | what it records |
 |---|---|
-| `run_start` | the question (after redaction), eval case id and category if any, model, settings, prompt version (hash of prompt + tool definitions), git SHA + dirty flag, data file hash, library versions |
-| `model_call` | step name, model, settings, prompt version, latency, tokens (input, output, cache), stop reason, request id, the text / thinking summary / tool calls it returned |
+| `run_start` | the question (after redaction), eval case id and category if any, model, settings, prompt version (hash of prompt + tool definitions) and the path of the full system prompt, git SHA + dirty flag, data file hash, library versions |
+| `model_call` | step name, model, settings, prompt version, latency, tokens (input, output, cache), cost, stop reason, request id, the text / thinking summary / tool calls it returned |
+| `retry` | a 429 and how long we waited before trying again |
 | `plan` | the plan text |
 | `tool_call` | tool, input (the SQL), output (cut at 2,000 chars, with size, SHA-256 and the path of the full copy), rows returned, truncated flag, duration, error |
 | `error` | where it happened, error type, message, context |

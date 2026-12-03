@@ -34,5 +34,35 @@ AI Engineer Intern take-home: "build an agent, then improve it from its logs".
 4. A question marked unanswerable passes only if the agent declines. Answering it anyway fails.
 5. The English sentence is logged but not graded; the result rows are.
 
+## Run it (three commands)
+
+Needs [uv](https://docs.astral.sh/uv/) (it fetches Python 3.12 if needed) and an Anthropic API
+key. Tested on Windows 11.
+
+```
+git clone <repo-url> taxi-sql-agent && cd taxi-sql-agent
+uv run taxi-agent setup
+uv run taxi-agent ask "Which 5 pickup zones had the most trips in January 2024?"
+```
+
+`setup` downloads the two TLC files, builds `data/taxi.duckdb` and, in a terminal, asks for your
+API key (hidden) and saves it to `.env`, which git ignores. Without a terminal, copy
+`.env.example` to `.env` and add the key there.
+
+`ask` prints the answer, the SQL, the rows, and the run's trace file. To read a run step by
+step, with the time, tokens and rows of each step:
+
+```
+uv run taxi-agent show last
+```
+
+Unit tests: `uv run pytest`.
+
+## Where things are
+
+- `DESIGN.md`: architecture, tools, trace schema, repo layout (one page)
+- `DECISIONS.md`: every design choice as chose / rejected / why
+- `traces/<run_id>.jsonl`: one log per run (gitignored; cleaned samples go in `examples/`)
+
 Data: the NYC Taxi & Limousine Commission's public yellow-taxi trip records for January 2024
 (Parquet) and its taxi-zone lookup table (CSV).

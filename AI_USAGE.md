@@ -11,6 +11,7 @@ the doc.
 | 2026-12-03 | 0 Requirements | Turned the brief into REQUIREMENTS.md; checked my machine's toolchain | Scope cuts for a four-hour deadline |
 | 2026-12-03 | 1-2 Design | Drafted the outcome sentence, DESIGN.md and DECISIONS.md; probed DuckDB 2.0.1 and anthropic 2.16.0 to confirm sandbox and API behaviour before writing code | Chose the agent idea, the model, and "SQL is our code mode" |
 | 2026-12-03 | 2 Skeleton | Wrote config.py, data.py and the first CLI command | |
+| 2026-12-03 | 3 Build | Wrote the sandbox, redaction, trace writer and their 39 unit tests; extracted the TLC data dictionary from its PDF; wrote the prompts, model client, agent loop, `ask` and `show`; ran three questions and checked two answers against my own SQL | Eval concurrency 5; retry and log 429s; nothing else retried |
 
 ## What it got wrong
 
@@ -18,3 +19,4 @@ the doc.
 |---|---|---|---|
 | 2026-12-03 | Ran `uv init`, which copied my git author email into `pyproject.toml`; that file would have been public | Claude, reading the generated file before the first code commit | Removed the email before committing |
 | 2026-12-03 | `setup` asked for the API key with `getpass` whenever `sys.stdin.isatty()` was true. On Windows the NUL device also reports a TTY, so in a non-interactive shell `setup` finished its work and then waited forever; about 10 minutes lost. Print output was block-buffered, so the log showed nothing after the build | Claude: data files and `manifest.json` were stamped 20:08 (work done), the process list showed `taxi-agent.exe setup` still alive, `.env` was missing (so the prompt path ran), and `python -c "print(sys.stdin.isatty())" < /dev/null` printed `True` | Prompt only when stdin and stdout are both terminals; line-buffer stdout and stderr |
+| 2026-12-03 | Wrote the plan step as a call without tools, then passed its whole response, thinking block included, back into the act calls, which offer tools. It assumed the tools could change between calls; the API refuses that: HTTP 400, "The `tools` list differs from the one this block was created with" | The first real run failed loudly: trace `20261203T160157Z-1106`, `error` event at seq 4, request `req_011Chf5CYAyLRicSsJjPYhwg` | Pass the plan back as text only (DECISIONS D11); the next run answered |
