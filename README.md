@@ -53,7 +53,7 @@ Needs [uv](https://docs.astral.sh/uv/) (it fetches Python 3.12 if needed) and an
 key. Tested on Windows 11.
 
 ```
-git clone <repo-url> taxi-sql-agent && cd taxi-sql-agent
+git clone https://github.com/MaestroGeek11/taxi-sql-agent taxi-sql-agent && cd taxi-sql-agent
 uv run taxi-agent setup
 uv run taxi-agent ask "Which 5 pickup zones had the most trips in January 2024?"
 ```

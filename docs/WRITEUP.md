@@ -1,6 +1,6 @@
 # Taxi SQL agent: build it, then improve it from its logs
 
-e6data AI Engineer Intern take-home. Repo: `<repo-url>` (the README runs it in three commands).
+e6data AI Engineer Intern take-home. Repo: https://github.com/MaestroGeek11/taxi-sql-agent (the README runs it in three commands).
 Every number comes from a real run, and trace ids point to the logs.
 
 ## 1. Outcome and architecture
