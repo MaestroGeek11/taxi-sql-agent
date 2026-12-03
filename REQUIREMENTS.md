@@ -51,7 +51,8 @@ proof exists.
 - [ ] **D12** Where a coding assistant was used and what it got wrong
 
 ## Repository and rules
-- [ ] **R1** README runs it in three commands (checked on a fresh clone)
+- [x] **R1** README runs it in three commands (checked on a fresh clone, 2026-12-04, cloned from the local repo at `a4e5458`: `setup` downloaded 49,961,641 + 12,331 bytes whose SHA-256 match the traces and built the database in 21 s; `ask` answered the README's question in 12.8 s (run `20261203T191516Z-b1e4`), and its five zones and counts match my own SQL; 93 offline tests pass in the clone. Re-check the clone URL from GitHub after the push.)
+- [x] History scanned before the first push (2026-12-04, 20 commits, 61 paths ever committed, plus commit and tag messages): no `.env`, `CLAUDE.local.md`, PDFs, data or traces ever committed; no API keys (the only `sk-ant-` string is a 29-character fake in `tests/test_redact.py`); no university email, personal name or local paths; the only email-like strings are test fixtures and the `Co-Authored-By` address. Commit metadata was reviewed too; I chose to keep it unchanged.
 - [ ] **R2** The work is my own: I can explain every line (STUDY.md)
 - [ ] **R3** Retrieved data treated as if it belonged to a customer
 
