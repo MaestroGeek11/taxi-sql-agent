@@ -210,3 +210,20 @@ runs; where a number isn't measured yet, the entry says so.
 - **Why:** the brief wants an outcome that is checked automatically against ground truth, and
   the matcher's rules are pure functions with unit tests (`tests/test_matcher.py`), so a
   failure can be traced to the agent and not to the checker.
+
+## D14. The submit_answer contract (the stage 6 fix)
+- **Chose:** state the contract where the model uses it. The `submit_answer` description and its
+  new `sql` field description say the query's result is exactly the answer (no breakdown,
+  runner-ups or records behind a value) and that such context goes in `answer`; the rule in the
+  system prompt says the same (prompt p2, `ac77d48`). Proven with a live regression test (typ06
+  ×3: red 0/3, then green 3/3) and re-runs, against a pass bar set before the fix ran.
+- **Rejected:** loosening the matcher for top-1 questions (it changes the checker after seeing
+  results); having the host keep only the first row (a silent rewrite of the agent's answer,
+  driven by a guess about the English, and blind to edg08, which is not a ranking question); a
+  separate `context_sql` field (more moving parts, about 30 minutes more); a host check against
+  an `answer_rows` count the model declares (silent whenever the model believes the breakdown is
+  the answer).
+- **Why:** the traces put the cause in the wording (DEBUG_JOURNAL.md, problem 1). Changing only
+  the wording made the fix a clean experiment: typ06 0/8 → 5/5, edg08 2/8 → 5/5, whole suite
+  80/87 → 85/87, no case lost a pass. The regression test calls the API, so it is skipped unless
+  `TAXI_LIVE=1`; plain `pytest` stays offline and free.

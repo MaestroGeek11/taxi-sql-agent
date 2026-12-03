@@ -122,9 +122,56 @@ by 01:00. Its proof is statistical, so set the bar before running:
 
 If the fix confirms H3, the description goes into AI_USAGE.md as Claude's mistake.
 
-### Chosen fix
+### 23:45 Chosen fix: A, with the bar set before running it
 
-(open: my pick)
+I chose A. The bar, set before the fix:
+
+- the regression test goes red, then green;
+- on 5 re-runs, typ06 passes 5/5, edg08 at least 4/5 and typ04 at least 4/5;
+- the whole suite ×3 stays at or above 80/87, and no other case loses more than one pass.
+
+The fix (`ac77d48`) changes only `prompts.py`, and the prompt version goes from p1-cde933a8 to
+p2-fd57720e:
+
+- The `submit_answer` description no longer says the rows go "to the user"; it says they "are the
+  answer".
+- It names what not to return (a breakdown, runner-ups, the records behind a value) and where
+  that context goes (`answer`).
+- The `sql` field gets its own description.
+- The rule at `prompts.py:62` says the same.
+
+### 23:55 Result: every bar met
+
+All numbers come from real runs.
+
+| check | before (v1 agent code) | after (`ac77d48`) |
+|---|---|---|
+| regression test, typ06 ×3 | **red 0/3** at `fa05561`: `20261203T181704Z-22ee` 8 rows, `…181715Z-2e24` 6 rows, `…181724Z-0b04` 8 rows | **green 3/3**: `…181821Z-9f87`, `…181830Z-7b87`, `…181838Z-e189` |
+| targeted, 5 runs each | typ06 0/5, edg08 0/5, typ04 4/5 (`eval-20261203T180723Z`) | 5/5, 5/5, 5/5 (`eval-20261203T181854Z`) |
+| whole suite ×3 | 80/87 = 92.0% (`eval-20261203T163544Z`) | 85/87 = 97.7% (`eval-20261203T181942Z`) |
+| cases that lost a pass | | none: typ06 0→3, edg08 2→3, adv01 2→3; edg05 and adv04 stay at 2/3 |
+| time per run, p50 / p95 | 9.0 s / 18.8 s | 8.6 s / 14.8 s |
+| tokens per run, p50 / p95 | 10,842 / 18,357 | 11,300 / 19,830 |
+| cost of the suite ×3 | $0.1521 | $0.1577 |
+
+`fa05561` adds only the test, so its agent code is `v1-phase1`'s (`git diff v1-phase1 fa05561 --
+src/` is empty).
+
+A green run now submits the answer row and moves the context into the sentence. `9f87` submits
+`... GROUP BY z.Borough ORDER BY pickups DESC LIMIT 1` (1 row), and its answer reads "Manhattan had
+the most pickups in January 2024, with 2,646,933 trips. Runners-up: Queens 273,125, ...".
+
+**What this says about H3.** Only the wording changed, and typ06 went from failing 8 runs of 8 to
+passing all 8 (3 + 5), so the wording was the cause. One red run corrects the narrow version of H3
+("it wants to show the Unknown and N/A rows"): `2e24` filtered those groups out
+(`NOT IN ('Unknown', 'N/A')`) and still returned the other 6 boroughs. The broader version holds:
+the old contract let a query whose result *contains* the answer pass for the answer.
+
+**What the fix cost.** The prompt is 364 characters longer (5,034 to 5,398). Tokens per run rose
+(p50 +458), and the suite ×3 cost $0.0056 more. I don't credit the fix with the lower p95 time;
+run times vary.
+
+**Still open.** edg05 and adv04 each failed 1 of 3, as at v1 (see "Other failures" below).
 
 ## Problem 2: `show` seemed to drop steps #6-#7 (killed: not a bug in our code)
 

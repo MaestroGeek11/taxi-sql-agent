@@ -25,8 +25,8 @@ proof exists.
 - [x] **B2** Trail: symptom (DEBUG_JOURNAL.md, problem 1)
 - [x] **B3** Trail: hypotheses (H1-H5, mine first)
 - [x] **B4** Trail: log lines that confirmed or ruled out each one (plus 5 re-runs: `eval-20261203T180723Z`)
-- [ ] **B5** Trail: the fix
-- [ ] **B6** Trail: fixes considered and rejected, and why this one
+- [x] **B5** Trail: the fix (prompt p2, `ac77d48`; DEBUG_JOURNAL.md "Chosen fix" and "Result")
+- [x] **B6** Trail: fixes considered and rejected, and why this one (fixes B-E with trade-offs; DECISIONS D14)
 - [ ] **F1** One feature the logs argue for, measured before and after on the same suite
 - [ ] **F2** The doc names the log evidence behind it
 
@@ -60,7 +60,7 @@ proof exists.
 - [x] `eval` prints pass/fail, time, tokens, and p50/p95
 - [x] `analyze` totals failure rate by category, time and tokens by step, repeated tool calls, error types
 - [ ] Tags `v1-phase1` and `v2-phase2` (`v1-phase1` on `7654ba1`; `v2-phase2` pending)
-- [ ] Regression test red, then green
+- [x] Regression test red, then green (`tests/test_regression_live.py`: 0/3 at `fa05561`, 3/3 at `ac77d48`)
 - [ ] Sample traces in `examples/` with personal data removed
 - [ ] Private-window check of every submitted link
 
