@@ -35,6 +35,7 @@ EFFORT = "medium"  # Haiku 5.5's default, set explicitly so traces record it
 THINKING = {"type": "adaptive", "display": "summarized"}  # readable reasoning summary
 API_TIMEOUT_S = 60.0
 API_MAX_RETRIES = 0  # every API failure must show up in the trace, not be retried silently
+RATE_LIMIT_RETRIES = 4  # HTTP 429 only: back off, write a `retry` event, try again; then fail
 
 # List prices, USD per million tokens (claude-api reference table, cached 2026-11-03).
 # Haiku 5.5's price holds for prompts up to 100K tokens; ours are far smaller.

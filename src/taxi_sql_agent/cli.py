@@ -1,10 +1,12 @@
-"""Command line: `taxi-agent setup` (more commands are added as the build goes on)."""
+"""Command line: `taxi-agent setup | ask | show` (eval and analyze come in stage 4)."""
 
 from __future__ import annotations
 
 import argparse
 import getpass
+import os
 import sys
+import textwrap
 
 from dotenv import dotenv_values
 
@@ -44,6 +46,62 @@ def cmd_setup(args: argparse.Namespace) -> int:
     return 0
 
 
+def format_table(columns: list[str], rows: list[list], limit: int = 20) -> str:
+    cells = [[str(c) for c in columns]]
+    cells += [["NULL" if v is None else str(v) for v in row] for row in rows[:limit]]
+    widths = [max(len(r[i]) for r in cells) for i in range(len(columns))]
+    lines = ["  " + "  ".join(c.ljust(w) for c, w in zip(r, widths)).rstrip() for r in cells]
+    lines.insert(1, "  " + "  ".join("-" * w for w in widths))
+    if len(rows) > limit:
+        lines.append(f"  ... {len(rows) - limit} more rows (all of them are in the trace)")
+    return "\n".join(lines)
+
+
+def cmd_ask(args: argparse.Namespace) -> int:
+    from .agent import Agent
+    from .llm import MissingApiKey
+
+    try:
+        agent = Agent(model=args.model)
+    except (MissingApiKey, FileNotFoundError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    try:
+        result = agent.run(args.question)
+    finally:
+        agent.close()
+
+    t = result.totals
+    print(f"run {result.run_id}   {result.outcome}   {result.wall_ms / 1000:.1f} s   "
+          f"{t.model_calls} model calls   {result.sql_calls} SQL calls   "
+          f"{t.tokens:,} tokens   ${t.cost_usd:.4f}")
+    if result.outcome == "error":
+        print(f"ERROR: {result.error}", file=sys.stderr)
+        print("No answer: the run failed. The trace shows every step up to the failure.", file=sys.stderr)
+    else:
+        print(f"answer: {result.answer}")
+        if result.sql:
+            print("sql:\n" + textwrap.indent(result.sql, "  "))
+        if result.columns:
+            print(f"rows ({len(result.rows)}):\n" + format_table(result.columns, result.rows))
+    print(f"trace: {os.path.relpath(result.trace_path)}   (uv run taxi-agent show {result.run_id})")
+    return 1 if result.outcome == "error" else 0
+
+
+def cmd_show(args: argparse.Namespace) -> int:
+    from .show import find_trace, render
+    from .trace import read_trace
+
+    try:
+        path = find_trace(args.run)
+    except FileNotFoundError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    print(render(read_trace(path)))
+    print(f"\ntrace file: {os.path.relpath(path)}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     # Windows consoles can't print every character: replace instead of crashing. Flush every
     # line, so progress is visible even when output is piped and the process later hangs.
@@ -59,6 +117,15 @@ def main(argv: list[str] | None = None) -> int:
     p_setup = sub.add_parser("setup", help="download the data, build data/taxi.duckdb, check .env")
     p_setup.add_argument("--force", action="store_true", help="re-download and rebuild")
     p_setup.set_defaults(func=cmd_setup)
+
+    p_ask = sub.add_parser("ask", help="answer one question; prints the answer, the SQL and the rows")
+    p_ask.add_argument("question")
+    p_ask.add_argument("--model", default=config.MODEL, choices=sorted(config.PRICES))
+    p_ask.set_defaults(func=cmd_ask)
+
+    p_show = sub.add_parser("show", help="one run's trace, step by step (like EXPLAIN ANALYZE)")
+    p_show.add_argument("run", help="a run id, a path to a .jsonl trace, or 'last'")
+    p_show.set_defaults(func=cmd_show)
 
     args = parser.parse_args(argv)
     return args.func(args)
