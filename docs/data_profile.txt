@@ -1,0 +1,24 @@
+trips rows: 2964624
+pickup time range: [(datetime.datetime(2002, 12, 31, 22, 59, 39), datetime.datetime(2024, 2, 1, 0, 1, 15))]
+pickups outside January 2024: 18
+dropoff before pickup: 56
+null passenger_count: 140162
+null RatecodeID: 140162
+null store_and_fwd_flag: 140162
+null congestion_surcharge: 140162
+null Airport_fee: 140162
+passenger_count = 0: 31465
+negative fare_amount: 37448
+negative total_amount: 35504
+zero trip_distance: 60371
+trip_distance over 100 miles: 59
+VendorID counts: [(1, 729732), (2, 2234632), (6, 260)]
+payment_type counts: [(0, 140162), (1, 2319046), (2, 439191), (3, 19597), (4, 46628)]
+RatecodeID counts: [(1, 2663350), (2, 98713), (3, 7954), (4, 6365), (5, 19410), (6, 7), (99, 28663), (None, 140162)]
+store_and_fwd_flag counts: [('N', 2813126), ('Y', 11336), (None, 140162)]
+pickup ids missing from zones: 0
+zones rows: 265
+zones 264 and 265: [(264, 'Unknown', 'N/A', 'N/A'), (265, 'N/A', 'Outside of NYC', 'N/A')]
+zone names used by more than one id: [('Corona', [56, 57]), ("Governor's Island/Ellis Island/Liberty Island", [103, 104, 105])]
+trips schema: [('VendorID', 'INTEGER'), ('tpep_pickup_datetime', 'TIMESTAMP'), ('tpep_dropoff_datetime', 'TIMESTAMP'), ('passenger_count', 'BIGINT'), ('trip_distance', 'DOUBLE'), ('RatecodeID', 'BIGINT'), ('store_and_fwd_flag', 'VARCHAR'), ('PULocationID', 'INTEGER'), ('DOLocationID', 'INTEGER'), ('payment_type', 'BIGINT'), ('fare_amount', 'DOUBLE'), ('extra', 'DOUBLE'), ('mta_tax', 'DOUBLE'), ('tip_amount', 'DOUBLE'), ('tolls_amount', 'DOUBLE'), ('improvement_surcharge', 'DOUBLE'), ('total_amount', 'DOUBLE'), ('congestion_surcharge', 'DOUBLE'), ('Airport_fee', 'DOUBLE')]
+zones schema: [('LocationID', 'BIGINT'), ('Borough', 'VARCHAR'), ('Zone', 'VARCHAR'), ('service_zone', 'VARCHAR')]

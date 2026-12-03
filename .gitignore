@@ -1,0 +1,13 @@
+# environment and secrets
+.venv/
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# data is downloaded by `taxi-agent setup`, never committed
+data/
+
+# run output (sample traces with personal data removed go in examples/)
+traces/
+evals/results/
