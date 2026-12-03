@@ -83,8 +83,12 @@ def render(events: list[dict]) -> str:
         if t == "model_call":
             tin = e["input_tokens"] + e.get("cache_read_tokens", 0) + e.get("cache_write_tokens", 0)
             called = ", ".join(e.get("tools_called") or []) or "text"
+            cache = ""
+            if e.get("cache_read_tokens") or e.get("cache_write_tokens"):
+                cache = (f"  [in: {e.get('cache_read_tokens', 0):,} read from cache, "
+                         f"{e.get('cache_write_tokens', 0):,} written to it]")
             out.append(_row(seq, at, f"model {e['step']} #{e['call_index']}", _sec(e["latency_ms"]),
-                            f"{tin:,} / {e['output_tokens']:,}", f"-> {called}  ({e['stop_reason']})"))
+                            f"{tin:,} / {e['output_tokens']:,}", f"-> {called}  ({e['stop_reason']}){cache}"))
             add(f"model: {e['step']}", e["latency_ms"], tin, e["output_tokens"])
         elif t == "plan":
             out.append(_row(seq, at, "plan"))

@@ -33,6 +33,10 @@ FALLBACK_MODEL = "claude-sonnet-5-5"  # only if Haiku can't reach the outcome
 MAX_TOKENS = 16000  # per response; thinking tokens count toward it
 EFFORT = "medium"  # Haiku 5.5's default, set explicitly so traces record it
 THINKING = {"type": "adaptive", "display": "summarized"}  # readable reasoning summary
+# Prompt caching (D15): a cache_control marker on the system block caches the static prefix,
+# tools + system (2,970 tokens on act calls, 2,191 on the plan call; Haiku 5.5's minimum is 512).
+# 5-minute TTL: writes cost 1.25x input, reads 0.1x (PRICES below).
+PROMPT_CACHE = True
 API_TIMEOUT_S = 60.0
 API_MAX_RETRIES = 0  # every API failure must show up in the trace, not be retried silently
 RATE_LIMIT_RETRIES = 4  # HTTP 429 only: back off, write a `retry` event, try again; then fail

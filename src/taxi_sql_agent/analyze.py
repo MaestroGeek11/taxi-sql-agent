@@ -60,7 +60,8 @@ def analyze(eval_id: str | None = None) -> str:
     out.append("cases with a failure (failed/runs): " + (", ".join(failing) or "none"))
 
     # 2. Time and tokens by step type
-    steps: dict[str, dict] = defaultdict(lambda: {"calls": 0, "ms": 0.0, "in": 0, "out": 0, "cost": 0.0})
+    steps: dict[str, dict] = defaultdict(lambda: {"calls": 0, "ms": 0.0, "in": 0, "out": 0, "cost": 0.0,
+                                                  "cache_read": 0, "cache_write": 0})
     wall = 0.0
     for events in traces.values():
         for e in events:
@@ -69,6 +70,8 @@ def analyze(eval_id: str | None = None) -> str:
                 s["calls"] += 1
                 s["ms"] += e["latency_ms"]
                 s["in"] += e["input_tokens"] + e.get("cache_read_tokens", 0) + e.get("cache_write_tokens", 0)
+                s["cache_read"] += e.get("cache_read_tokens", 0)
+                s["cache_write"] += e.get("cache_write_tokens", 0)
                 s["out"] += e["output_tokens"]
                 s["cost"] += e["cost_usd"]
             elif e["type"] == "tool_call":
@@ -91,6 +94,13 @@ def analyze(eval_id: str | None = None) -> str:
     out.append(f"  {'our code + waits':<16} {'':>5} {rest / 1000:>8.1f} {rest / wall:>6.1%}")
     out.append(f"  {'total':<16} {'':>5} {wall / 1000:>8.1f} {'100%':>6} {'':>8} {tin:>10,} {'':>6} "
                f"{tout:>10,} {'':>6} {cost:>8.4f}")
+    # Input tokens by how they were billed: uncached (1x), written to the cache (1.25x), read from it (0.1x).
+    for name, s in sorted(steps.items()):
+        if name.startswith("model") and s["in"]:
+            uncached = s["in"] - s["cache_read"] - s["cache_write"]
+            out.append(f"  {name + ' input':<22} uncached {uncached:>9,} ({uncached / s['in']:.0%})   "
+                       f"cache write {s['cache_write']:>9,} ({s['cache_write'] / s['in']:.0%})   "
+                       f"cache read {s['cache_read']:>9,} ({s['cache_read'] / s['in']:.0%})")
 
     # 3. Calls per run
     mc = [r["model_calls"] for r in records]

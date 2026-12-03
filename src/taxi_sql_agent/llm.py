@@ -23,6 +23,7 @@ SETTINGS = {
     "timeout_s": config.API_TIMEOUT_S,
     "sdk_max_retries": config.API_MAX_RETRIES,
     "rate_limit_retries": config.RATE_LIMIT_RETRIES,
+    "prompt_cache": config.PROMPT_CACHE,
 }
 
 
@@ -108,6 +109,10 @@ def call(client, trace, totals: Totals, *, step: str, model: str, prompt_version
          system: str, messages: list, tools: list | None = None):
     """One Messages API call. Writes `retry` events (429 only) and one `model_call` event."""
     call_index = totals.model_calls + 1
+    if config.PROMPT_CACHE:
+        # The cached prefix is tools, then system (the API's order), so this one marker covers both.
+        # The question and everything after it come later in `messages` and are never cached.
+        system = [{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}]
     kwargs = {
         "model": model,
         "max_tokens": config.MAX_TOKENS,
