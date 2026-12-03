@@ -68,10 +68,12 @@ src/taxi_sql_agent/
   llm.py       one Anthropic call -> response, usage, latency
   agent.py     plan + act loop + final re-run
   show.py      EXPLAIN-ANALYZE-style view of one trace
-  evaluate.py  eval runner (asyncio + semaphore) and result matcher
-  analyze.py   totals across traces
-  cli.py       setup / ask / show / eval / analyze
-evals/cases.toml   25+ questions with hand-written reference SQL
+  matcher.py   does a result match a reference? (pure functions, unit-tested)
+  evaluate.py  cases, reference results, eval runner (asyncio + semaphore), summary
+  analyze.py   totals across one eval's traces
+  cli.py       setup / ask / show / eval / cases / analyze
+evals/cases.toml   29 questions with hand-written reference SQL
+scripts/           data profiling (output in docs/)
 tests/             unit tests for the deterministic parts
 traces/            one JSONL per run (gitignored; cleaned samples go to examples/)
 ```

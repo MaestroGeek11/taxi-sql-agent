@@ -50,7 +50,17 @@ Everything I must be able to explain without notes. Tick an item once I can.
 
 ## Concurrency (D10)
 - [ ] asyncio + semaphore + `to_thread`; why one cursor per run; what must not run in parallel.
-- [ ] p50 / p95: what they are and how they are computed.
+- [ ] Why threads and not processes: a run spends its time waiting on the API (the GIL is released while waiting), and DuckDB runs queries outside the GIL too.
+- [ ] The semaphore is taken before the thread starts, so at most 5 runs exist at once; only the event-loop thread writes the results file and prints.
+- [ ] p50 / p95: nearest-rank percentiles (the smallest value with at least p% of values at or below it).
+
+## Eval (D13, matcher.py, cases.toml)
+- [ ] The matcher rules, and why the precision tolerance is capped at 1% of the reference.
+- [ ] Top-N ties: what passes and what fails, with the tests as examples.
+- [ ] Why several references per case, and how "interpretation" is recorded.
+- [ ] Why the cases are tagged "facts / dictionary / no", and which 9 hit unmentioned messiness.
+- [ ] Why `eval` refuses a dirty tree, and why the suite runs 3 times.
+- [ ] Why the adversarial cases can't inject through the data (no free-text column).
 
 ## Phase 2
 - [ ] The bug: symptom, hypotheses, log lines, fix, rejected fixes.

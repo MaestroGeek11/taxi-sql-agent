@@ -12,6 +12,7 @@ the doc.
 | 2026-12-03 | 1-2 Design | Drafted the outcome sentence, DESIGN.md and DECISIONS.md; probed DuckDB 2.0.1 and anthropic 2.16.0 to confirm sandbox and API behaviour before writing code | Chose the agent idea, the model, and "SQL is our code mode" |
 | 2026-12-03 | 2 Skeleton | Wrote config.py, data.py and the first CLI command | |
 | 2026-12-03 | 3 Build | Wrote the sandbox, redaction, trace writer and their 39 unit tests; extracted the TLC data dictionary from its PDF; wrote the prompts, model client, agent loop, `ask` and `show`; ran three questions and checked two answers against my own SQL | Eval concurrency 5; retry and log 429s; nothing else retried |
+| 2026-12-03 | 4 Eval | Ran a second profiling pass; drafted the 29 cases and their reference SQL; wrote the matcher, its tests, `eval`, `cases` and `analyze` | The additions: tag cases by quirk-in-prompt with at least 8 untold quirks, 2-3 honestly ambiguous cases with stated readings, one heavy query, top-N ties, `--repeat`, refuse a dirty tree |
 
 ## What it got wrong
 

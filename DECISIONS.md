@@ -192,3 +192,21 @@ runs; where a number isn't measured yet, the entry says so.
   haven't asked for).
 - **Why:** the outcome promises the SQL that produced the answer, so the host, not the model,
   decides what that SQL returns; and every failure shows in the trace and the exit code.
+
+## D13. How the eval checks a run
+- **Chose:** 29 hand-written cases (`evals/cases.toml`), each with reference SQL run straight in
+  DuckDB, and a matcher that compares result values, not SQL text or wording (README rules).
+  Cases are tagged with whether their quirk is stated in the prompt, and 9 of them touch
+  messiness the prompt never mentions, taken from a second profiling pass
+  (`docs/data_quirks.txt`). The suite runs 3 times (`--repeat 3`), because Haiku 5.5 takes no
+  `temperature`: a case that fails 3/3 is a candidate bug, 1/3 may be chance. `eval` refuses
+  to run on a dirty working tree, so every trace's git SHA is exact.
+- **Rejected:** an LLM judge (non-deterministic, costs a call per check, and grades wording);
+  comparing the agent's SQL with the reference SQL (many correct queries exist); expected
+  numbers typed into the file instead of reference SQL (the SQL documents the reading and can
+  be re-run by anyone); a plain "precision the agent reported" rule without a cap (an answer
+  rounded to 0 would have matched 0.38, so the tolerance is capped at 1% of the reference);
+  more threads or processes than the semaphore allows (D10).
+- **Why:** the brief wants an outcome that is checked automatically against ground truth, and
+  the matcher's rules are pure functions with unit tests (`tests/test_matcher.py`), so a
+  failure can be traced to the agent and not to the checker.
