@@ -11,3 +11,5 @@ data/
 # run output (sample traces with personal data removed go in examples/)
 traces/
 evals/results/
+
+CLAUDE.local.md
