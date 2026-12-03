@@ -1,0 +1,20 @@
+# AI usage
+
+I used Claude Code (model: Claude Opus 5.5) as a pair programmer. This file records where I
+used it and every mistake of its that was caught. It feeds the "coding assistant" section of
+the doc.
+
+## Where I used it
+
+| date | stage | what Claude did | what I decided or did |
+|---|---|---|---|
+| 2026-12-03 | 0 Requirements | Turned the brief into REQUIREMENTS.md; checked my machine's toolchain | Scope cuts for a four-hour deadline |
+| 2026-12-03 | 1-2 Design | Drafted the outcome sentence, DESIGN.md and DECISIONS.md; probed DuckDB 2.0.1 and anthropic 2.16.0 to confirm sandbox and API behaviour before writing code | Chose the agent idea, the model, and "SQL is our code mode" |
+| 2026-12-03 | 2 Skeleton | Wrote config.py, data.py and the first CLI command | |
+
+## What it got wrong
+
+| date | mistake | who caught it, how | fix |
+|---|---|---|---|
+| 2026-12-03 | Ran `uv init`, which copied my git author email into `pyproject.toml`; that file would have been public | Claude, reading the generated file before the first code commit | Removed the email before committing |
+| 2026-12-03 | `setup` asked for the API key with `getpass` whenever `sys.stdin.isatty()` was true. On Windows the NUL device also reports a TTY, so in a non-interactive shell `setup` finished its work and then waited forever; about 10 minutes lost. Print output was block-buffered, so the log showed nothing after the build | Claude: data files and `manifest.json` were stamped 20:08 (work done), the process list showed `taxi-agent.exe setup` still alive, `.env` was missing (so the prompt path ran), and `python -c "print(sys.stdin.isatty())" < /dev/null` printed `True` | Prompt only when stdin and stdout are both terminals; line-buffer stdout and stderr |

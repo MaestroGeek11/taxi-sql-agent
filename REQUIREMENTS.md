@@ -1,0 +1,71 @@
+# Requirements checklist
+
+Every graded requirement in the brief, with the proof a reviewer will see. Ticked only when the
+proof exists.
+
+## Phase 1: the agent
+- [ ] **A1** Retrieves data (files, via SQL) and builds its output from what it retrieved. *Proof:* trace shows tool results feeding the answer.
+- [x] **A2** Outcome stated in one sentence before building. *Proof:* README is the first commit (`67c88b3`), before any code.
+- [ ] **A3** The outcome is checkable. *Proof:* match rules in README; `eval` checks against hand-written reference SQL.
+- [ ] **A4** End to end: input -> retrieval -> reasoning -> output, in one command.
+- [ ] **A5** Reaches the outcome. *Proof:* Phase 1 pass rate, video.
+
+## Phase 1: a log for every run that a stranger could follow
+- [ ] **L1** One log per run, including crashes, timeouts and rate limits
+- [ ] **L2** the input
+- [ ] **L3** the plan
+- [ ] **L4** each tool call with its input and output
+- [ ] **L5** the final output
+- [ ] **L6** the time and tokens it cost
+- [ ] **L7** a stranger can follow it (`show <run_id>`, schema in DESIGN.md)
+
+## Phase 2
+- [ ] **P1** At least 20 varied inputs run and their logs read (target 25)
+- [ ] **B1** A real bug the logs exposed, not planted (failing trace at tag `v1-phase1`)
+- [ ] **B2** Trail: symptom
+- [ ] **B3** Trail: hypotheses
+- [ ] **B4** Trail: log lines that confirmed or ruled out each one
+- [ ] **B5** Trail: the fix
+- [ ] **B6** Trail: fixes considered and rejected, and why this one
+- [ ] **F1** One feature the logs argue for, measured before and after on the same suite
+- [ ] **F2** The doc names the log evidence behind it
+
+## Video (under 4:00, screen and voice)
+- [ ] **V1** Under 4:00, with voice
+- [ ] **V2** Phase 1 agent reaching its outcome
+- [ ] **V3** The bug before and after the fix
+- [ ] **V4** The feature working
+
+## Google Doc (at most 4 pages)
+- [ ] **D1** At most 4 pages (checked by exporting to PDF), reads as a thought process
+- [ ] **D2** Privacy: what data the model sees
+- [ ] **D3** Privacy: what the logs keep
+- [ ] **D4** Privacy: what never leaves the machine
+- [ ] **D5** Concurrency: what runs in parallel, what must not
+- [ ] **D6** The debug process
+- [ ] **D7** Model: chose / rejected / why
+- [ ] **D8** Tools: chose / rejected / why
+- [ ] **D9** Retrieval design: chose / rejected / why
+- [ ] **D10** Error handling: chose / rejected / why
+- [ ] **D11** Tests: chose / rejected / why
+- [ ] **D12** Where a coding assistant was used and what it got wrong
+
+## Repository and rules
+- [ ] **R1** README runs it in three commands (checked on a fresh clone)
+- [ ] **R2** The work is my own: I can explain every line (STUDY.md)
+- [ ] **R3** Retrieved data treated as if it belonged to a customer
+
+## Our own bar (not graded by name)
+- [ ] `show` reads like EXPLAIN ANALYZE
+- [ ] `eval` prints pass/fail, time, tokens, and p50/p95
+- [ ] `analyze` totals failure rate by category, time and tokens by step, repeated tool calls, error types
+- [ ] Tags `v1-phase1` and `v2-phase2`
+- [ ] Regression test red, then green
+- [ ] Sample traces in `examples/` with personal data removed
+- [ ] Private-window check of every submitted link
+
+## Scope cuts (2026-12-03, four-hour deadline)
+- Dropped: a second git worktree for the video (use `git checkout v1-phase1`).
+- Dropped: a replayable model client, unless it takes under 10 minutes; the regression test
+  targets deterministic code where possible.
+- Never cut: no planted bugs, no invented numbers, an honest AI_USAGE.md.
