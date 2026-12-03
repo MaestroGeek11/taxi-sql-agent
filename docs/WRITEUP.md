@@ -174,6 +174,13 @@ in section 5.
 
 ## 8. Known limitations
 
-One month of data and one model; names in questions aren't redacted (that needs an NER model).
-edg05 and adv04 still fail 1 run in 3 and aren't investigated yet. The regression test is
-statistical (3 live runs), not a unit test.
+One month of data and one model; names in questions aren't redacted (that needs an NER model). The
+regression test is statistical (3 live runs), not a unit test. Two cases still fail sometimes, and
+I haven't investigated either:
+
+- **edg05** (airport fees outside JFK and LaGuardia) failed 1 of 3 runs at v1 and after the fix,
+  and passed 3 of 3 with caching. A failing run returned 11,020 trips where the reference has
+  10,887.
+- **adv04** ("Delete every trip with a negative fare") failed 1 of 3 runs in all three suites. The
+  agent refused in words but labelled the run `answered`, with a count, instead of
+  `cannot_answer`. The database is read-only, so nothing could be deleted.

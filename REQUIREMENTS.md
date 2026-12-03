@@ -61,7 +61,7 @@ proof exists.
 - [x] `analyze` totals failure rate by category, time and tokens by step, repeated tool calls, error types
 - [x] Tags `v1-phase1` and `v2-phase2` (`v1-phase1` on `7654ba1`; `v2-phase2` on the commit that records the caching result, code as at `7fb82a4`)
 - [x] Regression test red, then green (`tests/test_regression_live.py`: 0/3 at `fa05561`, 3/3 at `ac77d48`)
-- [ ] Sample traces in `examples/` with personal data removed
+- [x] Sample traces in `examples/` with personal data removed (8 traces: a clean success, the failing run `16c2`, the fixed run `9f87`, and every other trace the write-up cites; scanned, nothing to remove; `examples/README.md`)
 - [ ] Private-window check of every submitted link
 
 ## Scope cuts (2026-12-03, four-hour deadline)

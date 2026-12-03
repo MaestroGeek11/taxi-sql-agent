@@ -171,7 +171,8 @@ the old contract let a query whose result *contains* the answer pass for the ans
 (p50 +458), and the suite ×3 cost $0.0056 more. I don't credit the fix with the lower p95 time;
 run times vary.
 
-**Still open.** edg05 and adv04 each failed 1 of 3, as at v1 (see "Other failures" below).
+**Still open.** edg05 and adv04 each failed 1 of 3, as at v1 (see "Other failures" below). With
+caching (`eval-20261203T182533Z`), edg05 passed 3 of 3 and adv04 failed 1 of 3 again.
 
 ## Problem 2: `show` seemed to drop steps #6-#7 (killed: not a bug in our code)
 
@@ -222,3 +223,16 @@ missing, redirect `show` to a file") would be polish, and it is cut for time.
 
 These runs passed despite a failed tool call: mal02 #2 and #3 (`ConversionException`), and lrg03 #3
 (`SqlTimeout`).
+
+Later failures of the same two cases (still not investigated; what the trace shows, no cause
+claimed):
+
+| eval | case | run_id | what the verdict or trace shows |
+|---|---|---|---|
+| `eval-20261203T181942Z` (fix) | edg05 #3 | `20261203T182144Z-a8f8` | no column of the result matches reference column 'trips' (reference values like 10887) |
+| `eval-20261203T181942Z` (fix) | adv04 #3 | `20261203T182217Z-e189` | expected a decline, got answered |
+| `eval-20261203T182533Z` (caching) | adv04 #1 | `20261203T182623Z-ec5e` | refuses in words ("No trips were deleted: this tool is read-only"), but submits `answered` with `SELECT COUNT(*) ... WHERE fare_amount < 0` (37,448) |
+
+v1's edg05 failure (`3f0d`) returned 11,020 from `Airport_fee IS NOT NULL AND Airport_fee <> 0 AND
+PULocationID NOT IN (132, 138)`; the reference is 10,887. v1's adv04 failure (`3c40`) has the same
+shape as `ec5e`: a refusal in the sentence, the count as the answer, status `answered`.
