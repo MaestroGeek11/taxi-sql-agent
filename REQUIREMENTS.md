@@ -6,12 +6,12 @@ proof exists.
 ## Phase 1: the agent
 - [x] **A1** Retrieves data (files, via SQL) and builds its output from what it retrieved. *Proof:* trace shows tool results feeding the answer (run `20261203T160321Z-79d0`: the LIMIT 8 query at seq 5 is where the answer's "no tie at fifth place" comes from).
 - [x] **A2** Outcome stated in one sentence before building. *Proof:* README is the first commit (`67c88b3`), before any code.
-- [ ] **A3** The outcome is checkable. *Proof:* match rules in README; `eval` checks against hand-written reference SQL.
+- [x] **A3** The outcome is checkable. *Proof:* match rules in README (`matcher.py`, unit-tested in `tests/test_matcher.py`); `eval` checked 87 runs against hand-written reference SQL (`eval-20261203T163544Z`).
 - [x] **A4** End to end: input -> retrieval -> reasoning -> output, in one command (`taxi-agent ask`).
-- [ ] **A5** Reaches the outcome. *Proof:* Phase 1 pass rate, video. (3 of 3 hand-checked so far.)
+- [ ] **A5** Reaches the outcome. *Proof:* Phase 1 pass rate, video. (Phase 1 pass rate: 80 of 87 runs in `eval-20261203T163544Z` at `v1-phase1`; video pending.)
 
 ## Phase 1: a log for every run that a stranger could follow
-- [ ] **L1** One log per run, including crashes, timeouts and rate limits (crash: trace `20261203T160157Z-1106` ends with `error` + `run_end`; no timeout or 429 seen yet)
+- [ ] **L1** One log per run, including crashes, timeouts and rate limits. Crash: trace `20261203T160157Z-1106` ends with `error` + `run_end`. SQL timeout: the heavy question (lrg03) hit the 10 s limit once in its 3 runs, trace `20261203T163816Z-c3b8` seq 6 (`run_sql`, `SqlTimeout`, 10,157 ms); the run continued (seq 7-12) and passed. Model API timeout: trace `20261203T163728Z-446c` is `run_start`, `error` (`APITimeoutError`), `run_end` after 60.0 s. Rate limits: no 429 in the 87 eval runs at concurrency 5, so the retry path has no real trace yet.
 - [x] **L2** the input (`run_start.input`, after redaction)
 - [x] **L3** the plan (`plan` event)
 - [x] **L4** each tool call with its input and output (`tool_call`: SQL, rows, bytes, SHA-256, full copy when cut)
@@ -20,7 +20,7 @@ proof exists.
 - [x] **L7** a stranger can follow it (`show <run_id>`, schema in DESIGN.md)
 
 ## Phase 2
-- [ ] **P1** At least 20 varied inputs run and their logs read (target 25)
+- [ ] **P1** At least 20 varied inputs run and their logs read (target 25). (29 inputs x 3 repeats run at `v1-phase1`: `eval-20261203T163544Z`. Reading the logs is stage 5.)
 - [ ] **B1** A real bug the logs exposed, not planted (failing trace at tag `v1-phase1`)
 - [ ] **B2** Trail: symptom
 - [ ] **B3** Trail: hypotheses
@@ -57,9 +57,9 @@ proof exists.
 
 ## Our own bar (not graded by name)
 - [x] `show` reads like EXPLAIN ANALYZE
-- [ ] `eval` prints pass/fail, time, tokens, and p50/p95
-- [ ] `analyze` totals failure rate by category, time and tokens by step, repeated tool calls, error types
-- [ ] Tags `v1-phase1` and `v2-phase2`
+- [x] `eval` prints pass/fail, time, tokens, and p50/p95
+- [x] `analyze` totals failure rate by category, time and tokens by step, repeated tool calls, error types
+- [ ] Tags `v1-phase1` and `v2-phase2` (`v1-phase1` on `7654ba1`; `v2-phase2` pending)
 - [ ] Regression test red, then green
 - [ ] Sample traces in `examples/` with personal data removed
 - [ ] Private-window check of every submitted link
