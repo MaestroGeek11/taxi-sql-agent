@@ -54,3 +54,8 @@ DUCKDB_MEMORY_LIMIT = "2GB"
 
 # --- trace (DECISIONS.md D8) ---------------------------------------------------------
 INLINE_OUTPUT_MAX_CHARS = 2000  # longer outputs are cut in the trace; full copy saved beside it
+
+# --- eval (DECISIONS.md D10, D13) ----------------------------------------------------------
+CASES_PATH = ROOT / "evals" / "cases.toml"
+RESULTS_DIR = ROOT / "evals" / "results"  # one JSONL of verdicts per eval (gitignored)
+EVAL_CONCURRENCY = 5  # runs in flight at once

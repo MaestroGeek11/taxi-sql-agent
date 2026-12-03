@@ -1,4 +1,4 @@
-"""Command line: `taxi-agent setup | ask | show` (eval and analyze come in stage 4)."""
+"""Command line: `taxi-agent setup | ask | show | eval | cases | analyze`."""
 
 from __future__ import annotations
 
@@ -102,6 +102,29 @@ def cmd_show(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_eval(args: argparse.Namespace) -> int:
+    from .evaluate import run_eval
+
+    return run_eval(repeat=args.repeat, concurrency=args.concurrency, only=args.only)
+
+
+def cmd_cases(args: argparse.Namespace) -> int:
+    from .evaluate import show_cases
+
+    return show_cases()
+
+
+def cmd_analyze(args: argparse.Namespace) -> int:
+    from .analyze import analyze
+
+    try:
+        print(analyze(args.eval))
+    except FileNotFoundError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     # Windows consoles can't print every character: replace instead of crashing. Flush every
     # line, so progress is visible even when output is piped and the process later hangs.
@@ -126,6 +149,20 @@ def main(argv: list[str] | None = None) -> int:
     p_show = sub.add_parser("show", help="one run's trace, step by step (like EXPLAIN ANALYZE)")
     p_show.add_argument("run", help="a run id, a path to a .jsonl trace, or 'last'")
     p_show.set_defaults(func=cmd_show)
+
+    p_eval = sub.add_parser("eval", help="run evals/cases.toml through the agent and check every answer")
+    p_eval.add_argument("--repeat", type=int, default=1, help="run the whole suite N times")
+    p_eval.add_argument("--concurrency", type=int, default=config.EVAL_CONCURRENCY,
+                        help=f"runs in flight at once (default {config.EVAL_CONCURRENCY})")
+    p_eval.add_argument("--only", help="comma-separated case ids, e.g. typ01,edg03")
+    p_eval.set_defaults(func=cmd_eval)
+
+    p_cases = sub.add_parser("cases", help="print every eval case with what its reference SQL returns")
+    p_cases.set_defaults(func=cmd_cases)
+
+    p_analyze = sub.add_parser("analyze", help="totals across one eval's traces")
+    p_analyze.add_argument("--eval", help="eval id, e.g. eval-20261203T170000Z (default: the latest)")
+    p_analyze.set_defaults(func=cmd_analyze)
 
     args = parser.parse_args(argv)
     return args.func(args)
