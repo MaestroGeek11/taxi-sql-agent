@@ -20,11 +20,11 @@ proof exists.
 - [x] **L7** a stranger can follow it (`show <run_id>`, schema in DESIGN.md)
 
 ## Phase 2
-- [ ] **P1** At least 20 varied inputs run and their logs read (target 25). (29 inputs x 3 repeats run at `v1-phase1`: `eval-20261203T163544Z`. Reading the logs is stage 5.)
-- [ ] **B1** A real bug the logs exposed, not planted (failing trace at tag `v1-phase1`)
-- [ ] **B2** Trail: symptom
-- [ ] **B3** Trail: hypotheses
-- [ ] **B4** Trail: log lines that confirmed or ruled out each one
+- [x] **P1** At least 20 varied inputs run and their logs read (target 25). (29 inputs x 3 repeats run at `v1-phase1`: `eval-20261203T163544Z`; logs read in stage 5, DEBUG_JOURNAL.md.)
+- [x] **B1** A real bug the logs exposed, not planted (failing trace at tag `v1-phase1`): typ06 fails 8 of 8 runs, trace `20261203T163552Z-16c2` (DEBUG_JOURNAL.md, problem 1)
+- [x] **B2** Trail: symptom (DEBUG_JOURNAL.md, problem 1)
+- [x] **B3** Trail: hypotheses (H1-H5, mine first)
+- [x] **B4** Trail: log lines that confirmed or ruled out each one (plus 5 re-runs: `eval-20261203T180723Z`)
 - [ ] **B5** Trail: the fix
 - [ ] **B6** Trail: fixes considered and rejected, and why this one
 - [ ] **F1** One feature the logs argue for, measured before and after on the same suite
