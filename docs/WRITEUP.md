@@ -79,7 +79,7 @@ Every act call read 2,902 cached tokens and every plan call 2,193 (733,465 of 93
 
 ## 7. Where I used a coding assistant, and what it got wrong
 
-I used Claude Code (Claude Opus 5.5) as a pair programmer: it drafted code, tests, cases and these docs, and ran the probes and evals. I chose the agent, model, concurrency cap, scope cuts, fix, pass bar and feature, and wrote my hypotheses before reading Claude's. Its four caught mistakes (all in `AI_USAGE.md`): `uv init` put my email in `pyproject.toml` (caught before commit); `getpass` hung on Windows, whose null device claims to be a terminal; replaying a thinking block with a different tools list got HTTP 400 (`20261203T160157Z-1106`); and its `submit_answer` wording caused the bug in section 5.
+I used Claude Code (Claude Opus 5.5) as a pair programmer: it drafted code, tests, cases and these docs, and ran the probes and evals. I chose the agent, model, concurrency cap, scope cuts, fix, pass bar and feature, and wrote my hypotheses before reading Claude's. Its five caught mistakes (all in `AI_USAGE.md`): `uv init` put my email in `pyproject.toml` (caught before commit); `getpass` hung on Windows, whose null device claims to be a terminal; replaying a thinking block with a different tools list got HTTP 400 (`20261203T160157Z-1106`); its `submit_answer` wording caused the bug in section 5; and it put this doc at 3.6 pages, which Google Docs made 6.
 
 ## 8. Known limitations
 
